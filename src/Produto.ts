@@ -17,14 +17,7 @@ export class Produtos {
         }
         this._preco = valor;
     }
-
-    public aplicarDesconto(porcentagem: number): void {
-        if (porcentagem <= 0 || porcentagem > 100) {
-            throw new Error("Porcentagem inválida.");
-        }
-        this._preco = Number((this._preco - (this._preco * porcentagem / 100)).toFixed(2));
-    }
-
+    
     public reduzirEstoque(quantidade: number): void {
         if (quantidade <= 0 || quantidade > this._estoque) {
             throw new Error("Quantidade inválida ou estoque insuficiente.");
@@ -38,6 +31,8 @@ export class Produtos {
         }
         this._estoque += quantidade;
     }
+
+    
 
     public get nome(): string { return this._nome; }
     public get descricao(): string { return this._descricao; }

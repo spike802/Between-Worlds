@@ -1,6 +1,6 @@
 //npm i prompt-sync
 import promptSync from 'prompt-sync';
-import { cadastrarProduto, mostrarProdutos, reporEstoque, realizarVenda, mostrarVendas, buscarProduto, cadastrarCliente, mostrarClientes, aplicarDesconto } from './src/Utilitarios.ts';
+import { cadastrarProduto, mostrarProdutos, reporEstoque, realizarVenda, mostrarVendas, buscarProduto, cadastrarCliente, mostrarClientes,} from './src/Utilitarios.ts';
 
 const prompt = promptSync({ sigint: true });
 let opcao: number;
@@ -15,7 +15,6 @@ do {
     console.log("6 - Sistema de busca");
     console.log("7 - Cadastrar usuário");
     console.log("8 - Mostrar clientes cadastrados");
-    console.log("9 - Aplicar desconto em um produto");
     console.log("0 - Sair");
 
     opcao = Number(prompt("Escolha uma opção: "));
@@ -44,9 +43,6 @@ do {
             break;
         case 8:
             mostrarClientes();
-            break;
-        case 9:
-            aplicarDesconto();
             break;
         case 0:
             console.log("Saindo do sistema...");

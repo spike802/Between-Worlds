@@ -64,12 +64,12 @@ export function mostrarProdutos(): void {
         return;
     }
 
-    console.table(meusProdutos.map((p, index) => ({
-        Código: index + 1,
-        Nome: p.nome,
-        Descrição: p.descricao,
-        Preço: `R$ ${p.preco.toFixed(2)}`,
-        Estoque: p.estoque
+    console.table(meusProdutos.map((produto, num) => ({
+        Código: num + 1,
+        Nome: produto.nome,
+        Descrição: produto.descricao,
+        Preço: `R$ ${produto.preco.toFixed(2)}`,
+        Estoque: produto.estoque
     })));
 }
 
@@ -97,17 +97,17 @@ export function reporEstoque(): void {
 
 export function buscarProduto(): void {
     const busca = (prompt("Nome do produto: ") || "").toLowerCase();
-    const encontrados = meusProdutos.filter(p => p.nome.toLowerCase().includes(busca));
+    const encontrados = meusProdutos.filter(produto => produto.nome.toLowerCase().includes(busca));
 
     if (encontrados.length === 0) {
         console.log("Nenhum produto encontrado.");
         return;
     }
 
-    console.table(encontrados.map(p => ({
-        Nome: p.nome,
-        Preço: `R$ ${p.preco.toFixed(2)}`,
-        Estoque: p.estoque
+    console.table(encontrados.map(produto => ({
+        Nome: produto.nome,
+        Preço: `R$ ${produto.preco.toFixed(2)}`,
+        Estoque: produto.estoque
     })));
 }
 
@@ -132,28 +132,38 @@ export function mostrarClientes(): void {
         return;
     }
 
-    console.table(meusClientes.map(c => ({
-        CPF: c.cpf,
-        Nome: c.nome,
-        Email: c.email,
-        Endereço: c.endereco,
-        CEP: c.cep
+    console.table(meusClientes.map(cliente => ({
+        CPF: cliente.cpf,
+        Nome: cliente.nome,
+        Email: cliente.email,
+        Endereço: cliente.endereco,
+        CEP: cliente.cep
     })));
 }
 
 export function realizarVenda(): void {
     const cpf = prompt("CPF do cliente: ") || "";
-    const cliente = meusClientes.find(c => c.cpf === cpf);
+    let clienteEncontrado: Cliente | undefined;
 
-    if (!cliente) {
+    for (const cliente of meusClientes) {
+        if (cliente.cpf === cpf) {
+            clienteEncontrado = cliente;
+            break;
+        }
+    }
+
+    if (!clienteEncontrado) {
         console.log("Cliente não encontrado.");
         return;
     }
 
-    const nomeProduto = prompt("Nome do produto: ") || "";
-    const produto = meusProdutos.find(p => p.nome.toLowerCase() === nomeProduto.toLowerCase());
+    mostrarProdutos();
+    if (meusProdutos.length === 0) return;
 
-    if (!produto) {
+    const numero = Number(prompt("Digite o número do produto: "));
+    const produtoEncontrado = meusProdutos[numero - 1];
+
+    if (!produtoEncontrado) {
         console.log("Produto não encontrado.");
         return;
     }
@@ -161,14 +171,30 @@ export function realizarVenda(): void {
     const qtd = Number(prompt("Quantidade: "));
 
     try {
-        const venda = new Vendas(produto, cliente);
+        const venda = new Vendas(produtoEncontrado, clienteEncontrado);
         venda.vender(qtd);
+
+        const valorAVista = venda.valorTotal;
+
+        console.log("\nDeseja adicionar desconto nesta compra?");
+        console.log("1 - Sim | 2 - Não");
+        const opcaoDesconto = Number(prompt("Escolha: "));
+
+        if (opcaoDesconto === 1) {
+            const porcentagem = Number(prompt("Porcentagem de desconto (1 a 100): "));
+            venda.aplicarDesconto(porcentagem);
+
+            console.log("\n===== RESUMO DA COMPRA =====");
+            console.log(`Valor à vista: R$ ${valorAVista.toFixed(2)}`);
+            console.log(`Valor com desconto (${porcentagem}%): R$ ${venda.valorTotal.toFixed(2)}`);
+        } else {
+            console.log("\n===== RESUMO DA COMPRA =====");
+            console.log(`Valor à vista: R$ ${valorAVista.toFixed(2)}`);
+        }
 
         minhasVendas.push(venda);
         salvarProdutos(meusProdutos);
         salvarVendas(minhasVendas);
-
-        console.log(`Venda realizada! Total: R$ ${venda.valorTotal.toFixed(2)}`);
     } catch (erro: any) {
         console.log("Erro:", erro.message);
     }
@@ -180,33 +206,11 @@ export function mostrarVendas(): void {
         return;
     }
 
-    console.table(minhasVendas.map(v => ({
-        Data: v.data,
-        Cliente: v.cliente.nome,
-        Produto: v.produto.nome,
-        Qtd: v.quantidade,
-        Total: `R$ ${v.valorTotal.toFixed(2)}`
+    console.table(minhasVendas.map(venda => ({
+        Data: venda.data,
+        Cliente: venda.cliente.nome,
+        Produto: venda.produto.nome,
+        Qtd: venda.quantidade,
+        Total: `R$ ${venda.valorTotal.toFixed(2)}`
     })));
-}
-
-export function aplicarDesconto(): void {
-    mostrarProdutos();
-    if (meusProdutos.length === 0) return;
-
-    const codigo = Number(prompt("Digite o Código do produto: ")) - 1;
-    const produto = meusProdutos[codigo];
-
-    if (!produto) {
-        console.log("Produto não encontrado.");
-        return;
-    }
-
-    try {
-        const porcentagem = Number(prompt("Porcentagem de desconto (1 a 100): "));
-        produto.aplicarDesconto(porcentagem);
-        salvarProdutos(meusProdutos);
-        console.log(`Desconto aplicado! Novo preço: R$ ${produto.preco.toFixed(2)}`);
-    } catch (erro: any) {
-        console.log("Erro:", erro.message);
-    }
 }

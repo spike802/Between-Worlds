@@ -8,12 +8,7 @@ export class Vendas {
     private _valorTotal: number;
     private _data: string;
 
-    constructor(
-        produto: Produtos = new Produtos(),
-        cliente: Cliente = new Cliente(),
-        quantidade: number = 0,
-        data: string = new Date().toLocaleDateString("pt-BR")
-    ) {
+    constructor(produto: Produtos, cliente: Cliente, quantidade: number = 0, data: string = new Date().toLocaleDateString("pt-BR")) {
         this._produto = produto;
         this._cliente = cliente;
         this._quantidade = quantidade;
@@ -22,34 +17,22 @@ export class Vendas {
     }
 
     public vender(quantidade: number): void {
-        if (quantidade <= 0 || !Number.isFinite(quantidade)) {
-            throw new Error("Quantidade inválida.");
-        }
-        if (quantidade > this._produto.estoque) {
-            throw new Error("Estoque insuficiente.");
-        }
+        this._produto.reduzirEstoque(quantidade);
         this._quantidade = quantidade;
         this._valorTotal = Number((this._produto.preco * quantidade).toFixed(2));
-        this._produto.reduzirEstoque(quantidade);
     }
 
-    public get produto(): Produtos {
-        return this._produto;
+    public aplicarDesconto(porcentagem: number): void {
+        if (porcentagem <= 0 || porcentagem > 100) {
+            throw new Error("Porcentagem de desconto inválida.");
+        }
+        const desconto = this._valorTotal * (porcentagem / 100);
+        this._valorTotal = Number((this._valorTotal - desconto).toFixed(2));
     }
 
-    public get cliente(): Cliente {
-        return this._cliente;
-    }
-
-    public get quantidade(): number {
-        return this._quantidade;
-    }
-
-    public get valorTotal(): number {
-        return this._valorTotal;
-    }
-
-    public get data(): string {
-        return this._data;
-    }
+    public get produto(): Produtos { return this._produto; }
+    public get cliente(): Cliente { return this._cliente; }
+    public get quantidade(): number { return this._quantidade; }
+    public get valorTotal(): number { return this._valorTotal; }
+    public get data(): string { return this._data; }
 }
